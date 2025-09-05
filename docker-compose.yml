@@ -1,0 +1,30 @@
+version: '3.7'
+
+services:
+  db:
+    image: mysql:5.6
+    container_name: cyclos3-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: cyclos
+      MYSQL_USER: cyclos
+      MYSQL_PASSWORD: cyclospass
+    command: --default-authentication-plugin=mysql_native_password
+    volumes:
+      - db_data:/var/lib/mysql
+    restart: always
+
+  tomcat:
+    build: .
+    container_name: cyclos3-tomcat
+    depends_on:
+      - db
+    ports:
+      - "8080:8080"
+    volumes:
+      # copy the Cyclos webapp folder (your renamed "web" folder) into Tomcat
+      - ./cyclos:/usr/local/tomcat/webapps/cyclos
+    restart: always
+
+volumes:
+  db_data:
